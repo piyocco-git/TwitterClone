@@ -148,15 +148,15 @@ function convertToDayTimeAgo(string $datetime){
             <?php foreach($view_tweets as $view_tweets): ?>
                 <div class="tweet">
                     <div class="user">
-                        <a href="profile.php?user_id=<?php echo $view_tweets['user_id']; ?>">
+                        <a href="profile.php?user_id=<?php echo htmlspecialchars($view_tweets['user_id']); ?>">
                             <img src="<?php echo buildImagePath($view_tweets['user_image_name'], 'user'); ?>" alt="ユーザーのアイコン画像">
                         </a>
                     </div>
                     <div class="content">
                         <div class="name">
-                            <a href="profile.php?user_id=<?php echo $view_tweets['user_id']; ?>">
-                                <span class="nickname"><?php echo $view_tweets['user_nickname']; ?></span>
-                                <span class="user-name"><?php echo $view_tweets['user_name']; ?>・<?php echo convertToDayTimeAgo($view_tweets['tweet_created_at']); ?></span>
+                            <a href="profile.php?user_id=<?php echo htmlspecialchars($view_tweets['user_id']); ?>">
+                                <span class="nickname"><?php echo htmlspecialchars($view_tweets['user_nickname']); ?></span>
+                                <span class="user-name"><?php echo htmlspecialchars($view_tweets['user_name']); ?>・<?php echo convertToDayTimeAgo($view_tweets['tweet_created_at']); ?></span>
                             </a>
                         </div>
                         <p><?php echo $view_tweets['tweet_body']; ?></p>

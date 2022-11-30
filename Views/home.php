@@ -1,11 +1,9 @@
-
 <?php
-// エラー表示あり
-ini_set('display_errors', 1);
-// 日本時間にする
-date_default_timezone_set('Asia/Tokyo');
-// URL/ディレクトリ設定
-define('HOME_URL', 'http://localhost/TwitterClone/');
+// 設定関連
+include_once('../config.php');
+// 関数
+include_once('../util.php');
+
 ///////////////////////////////////////
 // ツイート一覧
 ///////////////////////////////////////
@@ -34,94 +32,21 @@ $view_tweets = [
         'like_count' => 1,
     ]
 ];
-/**
- * 画像ファイル名から画像のURLを生成する
- * 
- * @param string $name 画像ファイル名
- * @param string $type user | tweet
- * @return string
- */
-function buildImagePath(string $name = null, string $type){
-    if ($type === 'user' && !isset($name)) {
-        return HOME_URL . 'Views/img/icon-default-user.svg';
-    }
 
-    return HOME_URL . 'Views/img_uploaded/' . $type . '/' . htmlspecialchars($name);
-}
-
-/**
- * 指定した日時からどれだけ経過したかを取得
- * 
- * @param string $datetime 日時
- * @return string
- * 
- */
-function convertToDayTimeAgo(string $datetime){
-    $unix = strtotime($datetime);
-    $now = time();
-    $diff_sec = $now - $unix;
-
-    if($diff_sec < 60 ){
-        $time = $diff_sec;
-        $unit = '秒前';
-    } elseif ($diff_sec < 3600 ) {
-        $time = $diff_sec / 60;
-        $unit = '分前';
-    } elseif ($diff_sec < 86400 ) {
-        $time = $diff_sec / 3600;
-        $unit = '時間前';
-    } elseif ($diff_sec < 2764800 ) {
-        $time = $diff_sec / 86400;
-        $unit = '日前';
-    } else {
-        if(date('Y') !== date('Y', $unix)){
-            $time = date('Y年n月j日', $unix);
-        } else {
-            $time = date('n月j日', $unix);
-        }
-        return $time;
-    }
-
-    return (int)$time . $unit;
-}
 
 ?>
 
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="<?php echo HOME_URL; ?>Views/img/logo-twitterblue.svg">
-    <!-- Bootstrap CSS-->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
-    <link rel="stylesheet" href="<?php echo HOME_URL; ?>Views/css/style.css">
-    <!-- JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous" defer></script>
-    <!-- JavaScript Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW" crossorigin="anonymous" defer></script>
-    <!-- いいね！Js -->
-    <script src="<?php echo HOME_URL; ?>Views/js/likes.js" defer></script>
+    <?php include_once('../Views/common/head.php'); ?>
     <meta name="description" content="ホーム画面です">
     <title>ホーム画面 / Twitterクローン</title>
 </head>
 
 <body class="home">
     <div class="container">
-        <div class="side">
-            <div class="side-inner">
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a href="home.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/logo-twitterblue.svg" alt="サイトロゴ画像" class="icon"></a></li>
-                    <li class="nav-item"><a href="home.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/icon-home.svg" alt="ホームアイコン画像"></a></li>
-                    <li class="nav-item"><a href="search.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/icon-search.svg" alt="検索アイコン画像"></a></li>
-                    <li class="nav-item"><a href="notification.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/icon-notification.svg" alt="通知アイコン画像"></a></li>
-                    <li class="nav-item"><a href="profile.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/icon-profile.svg" alt="ユーザー設定画像"></a></li>
-                    <li class="nav-item"><a href="post.php" class="nav-link" ><img src="<?php echo HOME_URL; ?>Views/img/icon-post-tweet-twitterblue.svg" alt="投稿アイコン画像" class="post-tweet"></a></li>
-                    <li class="nav-item my-icon"><img src="<?php echo HOME_URL; ?>Views/img_uploaded/user/sample-person.jpg" alt="ユーザーのアイコン画像" class="js-popover" data-bs-placement="right" data-bs-html="true" data-bs-content="<a href='profile.php'>プロフィール</a><br><a href='sign-out.php'>ログアウト</a>"></li>
-                </ul>
-            </div>
-        </div>
+        <?php include_once('../Views/common/side.php'); ?>
         <div class="main">
             <div class="main-header">
                 <h1>ホーム</h1>
@@ -151,46 +76,12 @@ function convertToDayTimeAgo(string $datetime){
             <?php else: ?>
             <div class="tweet-list">
             <?php foreach($view_tweets as $view_tweets): ?>
-                <div class="tweet">
-                    <div class="user">
-                        <a href="profile.php?user_id=<?php echo htmlspecialchars($view_tweets['user_id']); ?>">
-                            <img src="<?php echo buildImagePath($view_tweets['user_image_name'], 'user'); ?>" alt="ユーザーのアイコン画像">
-                        </a>
-                    </div>
-                    <div class="content">
-                        <div class="name">
-                            <a href="profile.php?user_id=<?php echo htmlspecialchars($view_tweets['user_id']); ?>">
-                                <span class="nickname"><?php echo htmlspecialchars($view_tweets['user_nickname']); ?></span>
-                                <span class="user-name"><?php echo htmlspecialchars($view_tweets['user_name']); ?>・<?php echo convertToDayTimeAgo($view_tweets['tweet_created_at']); ?></span>
-                            </a>
-                        </div>
-                        <p><?php echo $view_tweets['tweet_body']; ?></p>
-                        <img src="<?php echo buildImagePath($view_tweets['tweet_image_name'], 'tweet'); ?>" alt="" class="post-image">
-                        <div class="icon-list">
-                            <div class="like js-like" data-like-id="<?php echo htmlspecialchars($view_tweets['like_id']); ?>">
-                                <?php if (isset($view_tweets['like_id'])){
-                                    // いいね！している場合、青色のハートを表示
-                                    echo '<img src="' .HOME_URL. 'Views/img/icon-heart-twitterblue.svg" alt="">';
-                                } else {
-                                    // いいね！していない場合、グレーのハートを表示
-                                    echo '<img src="'.HOME_URL. 'Views/img/icon-heart.svg" alt="">';
-                                };
-                                ?>
-                                
-                            </div>
-                            <div class="like-count js-like-count"><?php echo $view_tweets['like_count']; ?></div>
-                        </div>
-                    </div>
-                </div>
+                <?php include('../Views/common/tweet.php'); ?>
             <?php endforeach; ?>
             </div>
             <?php endif; ?>
         </div>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', function(){
-            $('.js-popover').popover();
-        }, false);
-    </script>
+    <?php include_once('../Views/common/foot.php'); ?>
 </body>
 </html>

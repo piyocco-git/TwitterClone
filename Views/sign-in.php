@@ -1,15 +1,9 @@
-<?php
-// 設定関連
-include_once('../config.php');
-// 関数
-include_once('../util.php');
-?>
 <!DOCTYPE html>
 <html lang="ja">
 
 <head>
     <?php include_once('../Views/common/head.php'); ?>
-    
+
     <meta name="description" content="ログイン画面です">
     <title>ログイン画面 / Twitterクローン</title>
 </head>
@@ -18,6 +12,13 @@ include_once('../util.php');
         <form action="sign-in.php" method="post">
             <img src="<?php echo HOME_URL; ?>Views/img/logo-white.svg" alt="サイトロゴ" class="logo-white">
             <h1>Twitterクローンにログイン</h1>
+
+            <?php if(isset($view_try_login_result) && $view_try_login_result === false) : ?>
+                <div class="alert alert-warning text-sm" role="alert">
+                    ログインに失敗しました。メールアドレス、パスワードが正しいかご確認ください。
+                </div>
+            <?php endif; ?>
+
             <input type="email" class="form-control" name="email" placeholder="メールアドレス" required autofocus>
             <input type="password" class="form-control" name="password" placeholder="パスワード" minlength="4" required>
             <button class="w-100 btn btn-lg" type="submit">ログイン</button>
@@ -25,4 +26,5 @@ include_once('../util.php');
             <p class="mt-2 mb-3 text-muted">&copy; 2021</p>
         </form>
     </main>
+    <?php include_once('../Views/common/foot.php'); ?>
 </body>

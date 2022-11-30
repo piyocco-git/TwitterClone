@@ -1,9 +1,3 @@
-<?php
-// 設定関連
-include_once('../config.php');
-// 関数
-include_once('../util.php');
-?>
 <!DOCTYPE html>
 <html lang="ja">
 

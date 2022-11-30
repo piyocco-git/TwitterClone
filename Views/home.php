@@ -16,7 +16,7 @@
 
             <!-- つぶやき投稿エリア -->
             <div class="tweet-post">
-                <div class="my-icon"><img src="<?php echo HOME_URL; ?>Views/img_uploaded/user/sample-person.jpg" alt="ユーザーのアイコン画像"></div>
+                <div class="my-icon"><img src="<?php echo htmlspecialchars($view_user['image_path']); ?>" alt="ユーザーのアイコン画像"></div>
                 <div class="input-area">
                     <form action="post.php" method="post" enctype="multipart/form-data"></form>
                     <textarea name="body" placeholder="いまどうしてる？？" maxlength="140"></textarea>

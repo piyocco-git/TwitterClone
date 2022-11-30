@@ -40,3 +40,61 @@
     return $response;
 
  }
+
+/**
+ * ツイート一覧を取得
+ * @param array $user ログインしているユーザー情報を取得
+ * @return array | false
+ */
+ function findTweets(array $user) 
+ {
+    // DB接続
+    $mysqli = new mysqli(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME);
+
+    if ($mysqli->connect_errno) {
+        echo 'MySQLの接続に失敗しました。　：' . $mysqli->conntect_error . "¥n";
+        exit;
+    }
+
+    $login_user_id = $mysqli->real_escape_string($user['id']);
+
+    $query = <<<SQL
+        SELECT
+            T.id AS tweet_id,
+            T.status AS tweets_status,
+            T.body AS tweet_body,
+            T.image_name AS tweet_image_name,
+            T.created_at AS tweet_created_at,
+            U.id AS user_id,
+            U.nickname AS user_nickname,
+            U.image_name AS user_image_name,
+            -- ログインユーザーがいいね！したか（いいね！している場合、値がはいる）
+            L.id AS like_id,
+            (SELECT COUNT(*) FROM likes WHERE status = 'active' AND tweet_id = T.id) AS like_count
+        FROM
+            tweets AS T
+            -- ユーザーテーブルをusers.idとtweets_user_idで紐づける
+            JOIN
+            users AS U ON U.id = T.user_id AND U.status = 'active'
+            LEFT JOIN
+            -- いいね！テーブルをlikes.tweet_idとtweets.idで紐づける
+            likes AS L ON L.tweet_id = T.id AND L.status = 'active' AND L.user_id = '$login_user_id'
+        WHERE
+            T.status = 'active'
+    SQL;
+
+    // クエリ実行
+    $result = $mysqli->query($query);
+    if ($result) {
+        // データを配列で受け取る
+        $response = $result->fetch_all(MYSQLI_ASSOC);
+    } else {
+        $response = false;
+        echo 'エラーメッセージ：' . $mysqli->error . "\n";
+    }
+
+    $mysqli->close();
+
+    return $response;
+
+ }

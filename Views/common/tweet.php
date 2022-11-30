@@ -14,7 +14,7 @@
                         <p><?php echo $view_tweets['tweet_body']; ?></p>
                         <img src="<?php echo buildImagePath($view_tweets['tweet_image_name'], 'tweet'); ?>" alt="" class="post-image">
                         <div class="icon-list">
-                            <div class="like js-like" data-like-id="<?php echo htmlspecialchars($view_tweets['like_id']); ?>">
+                            <div class="like js-like" data-tweet-id="<?php htmlspecialchars($view_tweet['tweet_id']); ?>" data-like-id="<?php echo htmlspecialchars($view_tweets['like_id']); ?>">
                                 <?php if (isset($view_tweets['like_id'])){
                                     // いいね！している場合、青色のハートを表示
                                     echo '<img src="' .HOME_URL. 'Views/img/icon-heart-twitterblue.svg" alt="">';

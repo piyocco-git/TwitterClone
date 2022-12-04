@@ -37,7 +37,7 @@
                 <p class="p-3">ツイートがありません</p>
             <?php else: ?>
             <div class="tweet-list">
-            <?php foreach($view_tweets as $view_tweets): ?>
+            <?php foreach($view_tweets as $view_tweet): ?>
                 <?php include('../Views/common/tweet.php'); ?>
             <?php endforeach; ?>
             </div>
